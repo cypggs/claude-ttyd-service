@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code Terminal Service</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/main.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-robot me-2"></i>Claude Code Terminal
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#dashboard" id="dashboardTab">控制台</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#sessions" id="sessionsTab">会话管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#billing" id="billingTab">账单管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#settings" id="settingsTab">设置</a>
+                    </li>
+                </ul>
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown" id="userMenu" style="display: none;">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i><span id="usernameDisplay"></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" id="profileBtn">个人资料</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="logoutBtn">退出登录</a></li>
+                        </ul>
+                    </div>
+                    <div class="nav-item" id="authButtons">
+                        <button class="btn btn-outline-light me-2" id="loginBtn">登录</button>
+                        <button class="btn btn-light" id="registerBtn">注册</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <main class="container-fluid">
+        <!-- 登录界面 -->
+        <div id="loginSection" class="auth-section">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow">
+                        <div class="card-header text-center">
+                            <h4><i class="fas fa-sign-in-alt me-2"></i>用户登录</h4>
+                        </div>
+                        <div class="card-body">
+                            <form id="loginForm">
+                                <div class="mb-3">
+                                    <label for="loginUsername" class="form-label">用户名/邮箱</label>
+                                    <input type="text" class="form-control" id="loginUsername" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="loginPassword" class="form-label">密码</label>
+                                    <input type="password" class="form-control" id="loginPassword" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">登录</button>
+                            </form>
+                            <div class="text-center mt-3">
+                                <a href="#" id="showRegisterBtn">还没有账户？立即注册</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 注册界面 -->
+        <div id="registerSection" class="auth-section" style="display: none;">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <div class="card shadow">
+                        <div class="card-header text-center">
+                            <h4><i class="fas fa-user-plus me-2"></i>用户注册</h4>
+                        </div>
+                        <div class="card-body">
+                            <form id="registerForm">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="registerUsername" class="form-label">用户名</label>
+                                        <input type="text" class="form-control" id="registerUsername" required>
+                                        <div class="form-text">3-20个字符，只允许字母、数字和下划线</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="registerEmail" class="form-label">邮箱</label>
+                                        <input type="email" class="form-control" id="registerEmail" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="registerPassword" class="form-label">密码</label>
+                                        <input type="password" class="form-control" id="registerPassword" required>
+                                        <div class="form-text">至少8位，包含大小写字母和数字</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="confirmPassword" class="form-label">确认密码</label>
+                                        <input type="password" class="form-control" id="confirmPassword" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="claudeApiKey" class="form-label">Claude API Key (可选)</label>
+                                    <input type="password" class="form-control" id="claudeApiKey">
+                                    <div class="form-text">如未提供，可在设置中后续配置</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="anthropicBaseUrl" class="form-label">Claude API 端点 (可选)</label>
+                                    <select class="form-select" id="anthropicBaseUrl">
+                                        <option value="">使用默认端点</option>
+                                        <option value="https://api.anthropic.com">官方API (默认)</option>
+                                        <option value="https://api5.ai">第三方代理 (api5.ai)</option>
+                                        <option value="custom">自定义端点...</option>
+                                    </select>
+                                    <input type="url" class="form-control mt-2" id="customBaseUrl" placeholder="输入自定义API端点URL" style="display: none;">
+                                    <div class="form-text">选择Claude API服务端点</div>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">注册</button>
+                            </form>
+                            <div class="text-center mt-3">
+                                <a href="#" id="showLoginBtn">已有账户？立即登录</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主要应用界面 -->
+        <div id="mainApp" style="display: none;">
+            <!-- 控制台 -->
+            <div id="dashboardContent" class="tab-content">
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-white bg-success">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="card-title">账户余额</h6>
+                                        <h4 id="balanceDisplay">$0.00</h4>
+                                    </div>
+                                    <i class="fas fa-wallet fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-info">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="card-title">活跃会话</h6>
+                                        <h4 id="activeSessionsCount">0</h4>
+                                    </div>
+                                    <i class="fas fa-terminal fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-warning">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="card-title">本月使用</h6>
+                                        <h4 id="monthlyUsage">0分钟</h4>
+                                    </div>
+                                    <i class="fas fa-clock fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-danger">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="card-title">本月费用</h6>
+                                        <h4 id="monthlyCost">$0.00</h4>
+                                    </div>
+                                    <i class="fas fa-dollar-sign fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 快速操作 -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">快速操作</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <button class="btn btn-primary btn-lg w-100" id="createSessionBtn">
+                                            <i class="fas fa-plus me-2"></i>创建新会话
+                                        </button>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <button class="btn btn-success btn-lg w-100" id="topupBtn">
+                                            <i class="fas fa-credit-card me-2"></i>账户充值
+                                        </button>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <button class="btn btn-info btn-lg w-100" id="viewSessionsBtn">
+                                            <i class="fas fa-list me-2"></i>管理会话
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 最近会话 -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">最近会话</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="recentSessions">
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+                                        <p class="text-muted mt-2">加载中...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 会话管理 -->
+            <div id="sessionsContent" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">会话管理</h5>
+                        <button class="btn btn-primary" id="newSessionBtn">
+                            <i class="fas fa-plus me-2"></i>新建会话
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="sessionsList">
+                            <!-- 会话列表将在这里动态加载 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 账单管理 -->
+            <div id="billingContent" class="tab-content" style="display: none;">
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">账户余额</h5>
+                            </div>
+                            <div class="card-body">
+                                <h3 class="text-success" id="currentBalance">$0.00</h3>
+                                <button class="btn btn-success" id="addFundsBtn">
+                                    <i class="fas fa-plus me-2"></i>充值
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">使用统计</h5>
+                            </div>
+                            <div class="card-body" id="usageStats">
+                                <!-- 统计信息将在这里动态加载 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">账单记录</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="billingRecords">
+                            <!-- 账单记录将在这里动态加载 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设置 -->
+            <div id="settingsContent" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">账户设置</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="settingsForm">
+                            <div class="mb-3">
+                                <label for="settingsClaudeKey" class="form-label">Claude API Key</label>
+                                <input type="password" class="form-control" id="settingsClaudeKey">
+                                <div class="form-text">更新您的Claude API密钥</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="settingsBaseUrl" class="form-label">Claude API 端点</label>
+                                <select class="form-select" id="settingsBaseUrl">
+                                    <option value="">使用默认端点</option>
+                                    <option value="https://api.anthropic.com">官方API (默认)</option>
+                                    <option value="https://api5.ai">第三方代理 (api5.ai)</option>
+                                    <option value="custom">自定义端点...</option>
+                                </select>
+                                <input type="url" class="form-control mt-2" id="settingsCustomBaseUrl" placeholder="输入自定义API端点URL" style="display: none;">
+                                <div class="form-text">选择Claude API服务端点</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="settingsEmail" class="form-label">邮箱地址</label>
+                                <input type="email" class="form-control" id="settingsEmail" readonly>
+                            </div>
+                            <button type="submit" class="btn btn-primary">保存设置</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 模态框 -->
+    <!-- 创建会话模态框 -->
+    <div class="modal fade" id="createSessionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">创建新会话</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createSessionForm">
+                        <div class="mb-3">
+                            <label for="sessionClaudeKey" class="form-label">Claude API Key (可选)</label>
+                            <input type="password" class="form-control" id="sessionClaudeKey">
+                            <div class="form-text">留空将使用默认配置的API密钥</div>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            当前费率: $<span id="currentRate">0.15</span>/分钟
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="confirmCreateSession">创建会话</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 充值模态框 -->
+    <div class="modal fade" id="topupModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">账户充值</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="topupForm">
+                        <div class="mb-3">
+                            <label for="topupAmount" class="form-label">充值金额</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="topupAmount" min="5" max="1000" step="0.01" required>
+                            </div>
+                            <div class="form-text">最小充值金额: $5, 最大充值金额: $1000</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="paymentMethod" class="form-label">支付方式</label>
+                            <select class="form-select" id="paymentMethod" required>
+                                <option value="">请选择支付方式</option>
+                                <option value="stripe">信用卡/借记卡</option>
+                                <option value="paypal">PayPal</option>
+                                <option value="alipay">支付宝</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-success" id="confirmTopup">确认充值</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

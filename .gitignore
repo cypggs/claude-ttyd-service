@@ -1,0 +1,156 @@
+# 环境变量文件
+.env
+.env.local
+.env.production
+
+# 日志文件
+logs/
+*.log
+
+# 运行时数据
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# 依赖目录
+node_modules/
+jspm_packages/
+
+# 可选的npm缓存目录
+.npm
+
+# 可选的eslint缓存
+.eslintcache
+
+# 微束(microbundle)缓存
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+
+# 可选的REPL历史
+.node_repl_history
+
+# yarn错误日志
+yarn-error.log
+
+# yarn完整性文件
+.yarn-integrity
+
+# dotenv环境变量文件
+.env.test
+
+# parcel-bundler缓存 (https://parceljs.org/)
+.cache
+.parcel-cache
+
+# next.js构建输出
+.next
+
+# nuxt.js构建输出
+.nuxt
+dist
+
+# gatsby文件
+.cache/
+public
+
+# Storybook构建输出
+.out
+.storybook-out
+
+# 临时文件夹
+tmp/
+temp/
+
+# IDE相关文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS相关文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Docker相关
+.dockerignore
+docker-compose.override.yml
+
+# 备份文件
+backups/
+*.backup
+*.bak
+
+# SSL证书文件
+ssl/*.pem
+ssl/*.key
+ssl/*.crt
+ssl/*.csr
+
+# 数据库文件
+*.sqlite
+*.db
+
+# Redis持久化文件
+dump.rdb
+appendonly.aof
+
+# 编译输出
+build/
+dist/
+
+# 测试覆盖率
+coverage/
+.nyc_output
+
+# 本地配置文件
+config/local.json
+config/local.js
+
+# 运行时生成的文件
+uploads/
+static/uploads/
+public/uploads/
+
+# Kubernetes配置文件
+k8s/secrets/
+
+# Terraform状态文件
+*.tfstate
+*.tfstate.*
+
+# 本地环境变量文件
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 包管理器锁文件（保留package-lock.json，但忽略yarn.lock以避免冲突）
+yarn.lock
+
+# Python相关（如果有Python脚本）
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# 监控和性能分析文件
+*.prof
+*.trace
+
+# 自定义忽略
+# 添加您项目特定的忽略文件...

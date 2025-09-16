@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code Terminal</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2d2d30;
+            padding: 10px 20px;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 40px;
+        }
+
+        .logo {
+            font-weight: bold;
+            color: #569cd6;
+        }
+
+        .session-info {
+            color: #9cdcfe;
+            font-size: 0.9em;
+        }
+
+        .terminal-container {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #1e1e1e;
+        }
+
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #007acc;
+            color: white;
+            padding: 5px 20px;
+            font-size: 0.8em;
+            z-index: 1000;
+        }
+
+        #terminal {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🤖 Claude Code Terminal</div>
+        <div class="session-info" id="sessionInfo">会话准备中...</div>
+    </div>
+
+    <div class="terminal-container">
+        <iframe id="terminal" src="/"></iframe>
+    </div>
+
+    <div class="status-bar">
+        <span id="statusText">正在连接到Claude Code终端...</span>
+        <span style="float: right;">按Ctrl+C退出 | 空闲自动断开</span>
+    </div>
+
+    <script>
+        // 会话状态管理
+        let sessionStartTime = new Date();
+        let sessionId = new URLSearchParams(window.location.search).get('session') || 'unknown';
+
+        // 更新会话信息
+        function updateSessionInfo() {
+            const now = new Date();
+            const duration = Math.floor((now - sessionStartTime) / 1000);
+            const minutes = Math.floor(duration / 60);
+            const seconds = duration % 60;
+
+            document.getElementById('sessionInfo').textContent =
+                `会话时长: ${minutes}:${seconds.toString().padStart(2, '0')} | ID: ${sessionId}`;
+        }
+
+        // 每秒更新时间
+        setInterval(updateSessionInfo, 1000);
+
+        // 监听终端加载状态
+        document.getElementById('terminal').onload = function() {
+            document.getElementById('statusText').textContent = '✅ Claude Code终端已就绪';
+        };
+
+        // 页面失焦检测（可能表示用户离开）
+        let isPageVisible = true;
+        document.addEventListener('visibilitychange', function() {
+            isPageVisible = !document.hidden;
+            if (isPageVisible) {
+                console.log('用户回到页面');
+            } else {
+                console.log('用户离开页面');
+            }
+        });
+    </script>
+</body>
+</html>
